@@ -45,6 +45,7 @@ public abstract class BaseProjectionMapper<ACTION extends ExecutorAction> extend
         }
         // Use a unique cache key that includes the tag set to avoid collisions
         String cacheKey = buildCacheKey(tags);
+        mapper.setCacheKey(cacheKey);
         cache = Type.getExecBuilderCache(cacheKey, mapper);
     }
 

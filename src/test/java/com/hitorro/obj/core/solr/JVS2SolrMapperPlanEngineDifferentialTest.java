@@ -2,9 +2,11 @@ package com.hitorro.obj.core.solr;
 
 import com.hitorro.jsontypesystem.JVS;
 import com.hitorro.jsontypesystem.Type;
-import com.hitorro.jsontypesystem.projections.plan.ProjectionEngine;
+import com.hitorro.obj.testsupport.EngineFlag;
+import com.hitorro.obj.testsupport.HtTestConfig;
 import com.hitorro.util.json.String2JsonMapper;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -27,8 +29,7 @@ import static org.junit.Assert.*;
  * work that applies here is entirely the one {@code IndexExecutionBuilderMapper} already does.</p>
  *
  * <p>Needs the same {@code solr_fields.json}/{@code HT_BIN} config as
- * {@link JVS2SolrMapperCharacterizationTest} — skips loudly (not silently) if unavailable, same as
- * that class.</p>
+ * {@link JVS2SolrMapperCharacterizationTest}, and skips the same way when it is missing.</p>
  */
 public class JVS2SolrMapperPlanEngineDifferentialTest {
 
@@ -50,9 +51,17 @@ public class JVS2SolrMapperPlanEngineDifferentialTest {
                 ]}""");
     }
 
+    private EngineFlag engineFlag;
+
+    @Before
+    public void setUp() {
+        engineFlag = EngineFlag.save();
+        HtTestConfig.assumeIndexConfig();
+    }
+
     @After
-    public void clearFlag() {
-        System.clearProperty(ProjectionEngine.PROPERTY);
+    public void restoreEngineFlag() {
+        engineFlag.restore();
     }
 
     @Test
@@ -65,27 +74,15 @@ public class JVS2SolrMapperPlanEngineDifferentialTest {
         // even if the PLAN wiring were broken.
         String payload = "{\"title\": \"hello world\", \"did\": \"doc-1\"}";
 
-        System.clearProperty(ProjectionEngine.PROPERTY);
+        EngineFlag.useLegacy();
         JVS legacyDoc = JVS.read(payload);
         legacyDoc.setType(indexableType());
-        JVS legacyResult;
-        try {
-            legacyResult = new JVS2SolrMapper().apply(legacyDoc);
-        } catch (IllegalStateException e) {
-            JVS2SolrMapperCharacterizationTest.skipLoudly(e);
-            return;
-        }
+        JVS legacyResult = new JVS2SolrMapper().apply(legacyDoc);
 
-        System.setProperty(ProjectionEngine.PROPERTY, ProjectionEngine.PLAN_VALUE);
+        EngineFlag.usePlan();
         JVS planDoc = JVS.read(payload);
         planDoc.setType(indexableType());
-        JVS planResult;
-        try {
-            planResult = new JVS2SolrMapper().apply(planDoc);
-        } catch (IllegalStateException e) {
-            JVS2SolrMapperCharacterizationTest.skipLoudly(e);
-            return;
-        }
+        JVS planResult = new JVS2SolrMapper().apply(planDoc);
 
         assertNotNull(legacyResult);
         assertNotNull(planResult);

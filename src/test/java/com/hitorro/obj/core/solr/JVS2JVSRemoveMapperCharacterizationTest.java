@@ -3,6 +3,8 @@ package com.hitorro.obj.core.solr;
 import com.hitorro.jsontypesystem.JVS;
 import com.hitorro.jsontypesystem.Type;
 import com.hitorro.util.json.String2JsonMapper;
+import com.hitorro.obj.testsupport.HtTestConfig;
+import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -23,10 +25,10 @@ import static org.junit.Assert.*;
  * removed. This test pins that it keeps doing so after wiring {@code setCacheKey} in
  * {@code BaseProjectionMapper.setCache()}.
  *
- * <p>No HT_BIN / solr_fields.json install is required for this path: {@code RemoveFactory} /
- * {@code RemoveAction} only depend on {@code Field}/{@code Group}/{@code Propaccess}, so the
- * hand-built {@code Type} below (mirroring hitorro-jsontypesystem's own characterization tests) is
- * enough to exercise the real mapper end to end.
+ * <p>{@code RemoveFactory}/{@code RemoveAction} need no {@code solr_fields.json}, but the hand-built
+ * {@code Type} below uses {@code core_string}, which loads from {@code $HT_BIN/config/types}.
+ * {@link HtTestConfig#assumeCoreTypes()} skips the tests when it is missing; on a plain checkout
+ * {@code HtBinFallback} supplies it.
  */
 public class JVS2JVSRemoveMapperCharacterizationTest {
 
@@ -49,6 +51,11 @@ public class JVS2JVSRemoveMapperCharacterizationTest {
                   {"name": "secret", "type": "core_string",
                    "groups": [{"name": "enrich", "method": "text"}]}
                 ]}""");
+    }
+
+    @Before
+    public void requireCoreTypes() {
+        HtTestConfig.assumeCoreTypes();
     }
 
     @Test
@@ -102,10 +109,9 @@ public class JVS2JVSRemoveMapperCharacterizationTest {
     @Test
     public void repeatedApplyCallsReuseTheSameExecBuilderCache() throws Exception {
         // Each JVS2JVSRemoveMapper() construction builds a brand-new RemoveExecutionBuilderMapper
-        // and calls setCache(), which (after wiring setCacheKey) registers/looks up the SAME shared
-        // cache under "JVS2JVSRemoveMapper:basic" every time, instead of building a fresh HashCache
-        // per instance. Exercise two independently-constructed mappers end to end and confirm both
-        // produce the same (correct) projection result, i.e. sharing the cache doesn't change behavior.
+        // (with a new predicate object) and calls setCache(), which asks Type.getExecBuilderCache
+        // for "JVS2JVSRemoveMapper:basic". That cache is keyed by name, mapper class and predicate
+        // class, so both instances get the same cache instead of a fresh HashCache each.
         Type type = removableType();
 
         JVS2JVSRemoveMapper first = new JVS2JVSRemoveMapper();
@@ -118,6 +124,7 @@ public class JVS2JVSRemoveMapperCharacterizationTest {
         doc2.setType(type);
         JVS result2 = second.apply(doc2);
 
+        assertSame("independently constructed mappers must share one plan cache", first.cache, second.cache);
         assertNotNull(result1);
         assertNotNull(result2);
         assertNotEquals("classified", result1.getString("secret"));

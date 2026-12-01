@@ -6,7 +6,7 @@
 
     <groupId>com.hitorro</groupId>
     <artifactId>hitorro-objretrieval</artifactId>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <packaging>jar</packaging>
 
     <name>Hitorro Object Retrieval</name>
@@ -19,6 +19,11 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <hitorro-features.version>4.0.0</hitorro-features.version>
+        <!-- HITORRO-4: jsontypesystem 4.1.0 (PLAN projection engine) needs hitorro-core 4.1.0.
+             hitorro-features and hitorro-base 4.0.0 still bring jsontypesystem 4.0.0 and
+             core 4.0.0 transitively; the direct dependencies below win (nearest declaration). -->
+        <hitorro-jsontypesystem.version>4.1.0</hitorro-jsontypesystem.version>
+        <hitorro-core.version>4.1.0</hitorro-core.version>
         <solr.version>9.11.0</solr.version>
         <jetty.version>12.0.41</jetty.version>
         <xodus.version>2.0.1</xodus.version>
@@ -450,7 +455,12 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-jsontypesystem</artifactId>
-            <version>${hitorro-features.version}</version>
+            <version>${hitorro-jsontypesystem.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.hitorro</groupId>
+            <artifactId>hitorro-core</artifactId>
+            <version>${hitorro-core.version}</version>
         </dependency>
         <dependency>
             <groupId>com.hitorro</groupId><artifactId>hitorro-base</artifactId><version>4.0.0</version>
@@ -539,6 +549,14 @@
                         <include>**/*Test.java</include>
                         <include>**/*Tests.java</include>
                     </includes>
+                    <properties>
+                        <!-- Supplies HiTorro type config to a run whose HT_BIN has none; see
+                             src/test/java/com/hitorro/obj/testsupport/HtBinFallback.java. -->
+                        <property>
+                            <name>listener</name>
+                            <value>com.hitorro.obj.testsupport.HtBinFallback</value>
+                        </property>
+                    </properties>
                 </configuration>
                 <dependencies>
                     <dependency>

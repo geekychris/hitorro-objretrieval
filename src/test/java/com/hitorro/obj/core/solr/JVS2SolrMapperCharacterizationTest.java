@@ -55,11 +55,7 @@ public class JVS2SolrMapperCharacterizationTest {
         try {
             result = mapper.apply(doc);
         } catch (IllegalStateException e) {
-            // SolrFieldTypes.solrFieldTypeCache didn't load (solr_fields.json not reachable under
-            // this env's HT_BIN) -- see class javadoc. Skip rather than fail/guess.
-            Assume.assumeNoException(
-                    "requires HT_BIN config with solr_fields.json (see SolrFieldTypes); "
-                            + "not available from hitorro-objretrieval's test classpath alone", e);
+            skipLoudly(e);
             return;
         }
 
@@ -68,6 +64,21 @@ public class JVS2SolrMapperCharacterizationTest {
         // JVS2SolrMapper.apply ultimately returns pc.target -- a plain JVS, never a
         // org.apache.solr.common.SolrInputDocument.
         assertTrue(result instanceof JVS);
+    }
+
+    /**
+     * HITORRO-4 review note: a bare {@code Assume.assumeNoException} reports as "skipped" in test
+     * output but is easy to miss in a long CI log; this is the one piece of this pass's test suite
+     * whose "full" treatment depends on it actually running (not skipping), so print the skip to
+     * stderr as well before handing off to the JUnit assumption mechanism.
+     */
+    static void skipLoudly(IllegalStateException e) {
+        System.err.println("SKIPPING " + JVS2SolrMapperCharacterizationTest.class.getSimpleName()
+                + ": requires HT_BIN config with solr_fields.json (see SolrFieldTypes); not "
+                + "available from hitorro-objretrieval's test classpath alone -- " + e.getMessage());
+        Assume.assumeNoException(
+                "requires HT_BIN config with solr_fields.json (see SolrFieldTypes); "
+                        + "not available from hitorro-objretrieval's test classpath alone", e);
     }
 
     @Test
@@ -79,9 +90,7 @@ public class JVS2SolrMapperCharacterizationTest {
         try {
             mapper.apply(doc);
         } catch (IllegalStateException e) {
-            Assume.assumeNoException(
-                    "requires HT_BIN config with solr_fields.json (see SolrFieldTypes); "
-                            + "not available from hitorro-objretrieval's test classpath alone", e);
+            skipLoudly(e);
             return;
         }
 

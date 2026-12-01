@@ -1,0 +1,10 @@
+{
+  "fields": [
+    {"name": "identifier", "i18n": false, "isid": true},
+    {"name": "long", "i18n": false, "isid": false},
+    {"name": "text", "i18n": true, "isid": false},
+    {"name": "boolean", "i18n": false, "isid": false},
+    {"name": "date", "i18n": false, "isid": false},
+    {"name": "textmarkup", "i18n": true, "isid": false}
+  ]
+}

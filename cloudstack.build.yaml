@@ -1,25 +1,4 @@
 stack: maven-library
 commands:
   verify: |-
-    mkdir -p "$HOME/.m2" "$PWD/.mvn-repo" && cat > "$HOME/.m2/settings.xml" <<SETTINGS
-    <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
-      <localRepository>$PWD/.mvn-repo</localRepository>
-      <profiles>
-        <profile>
-          <id>hitorro-maven</id>
-          <repositories>
-            <repository>
-              <id>hitorro-maven</id>
-              <url>https://raw.githubusercontent.com/geekychris/hitorro-maven/main</url>
-              <releases><enabled>true</enabled></releases>
-              <snapshots><enabled>false</enabled></snapshots>
-            </repository>
-          </repositories>
-        </profile>
-      </profiles>
-      <activeProfiles>
-        <activeProfile>hitorro-maven</activeProfile>
-      </activeProfiles>
-    </settings>
-    SETTINGS
-    (if grep -q spotless pom.xml; then mvn -B -q spotless:check; fi) && mvn -B verify
+    (if grep -q spotless pom.xml; then mvn -B -q -s .mvn/ci-settings.xml -Dmaven.repo.local="$PWD/.mvn-repo" spotless:check; fi) && mvn -B -s .mvn/ci-settings.xml -Dmaven.repo.local="$PWD/.mvn-repo" verify

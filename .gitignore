@@ -40,3 +40,6 @@ solr/logs/
 
 # Xodus
 xodus-data/
+
+# Local Maven repo (Jenkins/cloudstack build)
+.mvn-repo/

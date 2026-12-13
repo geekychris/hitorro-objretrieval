@@ -1,5 +1,6 @@
 package com.hitorro.obj.core.solr;
 
+import com.hitorro.jsontypesystem.projections.plan.ProjectionEngine;
 import com.hitorro.jsontypesystem.JVS;
 import com.hitorro.jsontypesystem.Type;
 import com.hitorro.jsontypesystem.executors.ExecutionBuilder;
@@ -24,6 +25,9 @@ public class JVS2JVSRemoveMapper extends BaseProjectionMapper<RemoveAction> {
 
     @Override
     public JVS apply(final JVS jvs) {
+        if (ProjectionEngine.isPlanEngine()) {
+            return projectWithPlan("remove", jvs);
+        }
         ProjectionContext pc = project(jvs);
         if (pc == null) {
             return null;

@@ -1,5 +1,6 @@
 package com.hitorro.obj.core.solr;
 
+import com.hitorro.jsontypesystem.projections.plan.ProjectionEngine;
 import com.hitorro.jsontypesystem.JVS;
 import com.hitorro.jsontypesystem.Type;
 import com.hitorro.jsontypesystem.executors.BaseProjectionFactoryMapper;
@@ -25,6 +26,9 @@ public class JVS2JVSEnrichMapper extends BaseProjectionMapper<EnrichAction> {
 
     @Override
     public JVS apply(final JVS jvs) {
+        if (ProjectionEngine.isPlanEngine()) {
+            return projectWithPlan("enrich", jvs);
+        }
         ProjectionContext pc = project(jvs);
         if (pc == null) {
             return null;

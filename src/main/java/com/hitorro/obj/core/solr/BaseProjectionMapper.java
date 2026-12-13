@@ -19,6 +19,10 @@ import com.hitorro.util.json.keys.propaccess.PropaccessError;
 
 import java.util.List;
 import java.util.Set;
+import com.hitorro.jsontypesystem.projections.plan.PlanOutputs;
+import com.hitorro.jsontypesystem.projections.plan.ProjectionRunner;
+import com.hitorro.jsontypesystem.projections.plan.TagSelection;
+
 import java.util.function.Predicate;
 
 public abstract class BaseProjectionMapper<ACTION extends ExecutorAction> extends BaseMapper<JVS, JVS> {
@@ -63,6 +67,22 @@ public abstract class BaseProjectionMapper<ACTION extends ExecutorAction> extend
     }
 
     public abstract BaseProjectionFactoryMapper<ACTION> getMapper();
+
+    /**
+     * HITORRO-72: the PLAN-engine path, taken only when {@code -Dhitorro.projection.engine=PLAN} is set.
+     * Runs the registered kind through {@code ProjectionRunner} with this mapper's own tag rule
+     * (no tags: basic plus untagged groups) and lets it edit {@code jvs} in place, as legacy does.
+     * A document without a type is returned as is.
+     */
+    protected JVS projectWithPlan(String kind, JVS jvs) {
+        Type type = jvs.getType();
+        if (type == null) {
+            return jvs;
+        }
+        ProjectionRunner.run(kind, type, jvs, PlanOutputs.create().editSource(jvs),
+                TagSelection.objretrievalDefault(tags));
+        return jvs;
+    }
 
     protected ProjectionContext project(final JVS jvs) {
         ProjectionContext pc = ts.get();
